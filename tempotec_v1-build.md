@@ -83,6 +83,8 @@ podman run --rm --platform linux/amd64 \
     --fragment tempotec_v1-zram.config --kernel-only
 ```
 
+Since v1.6.4 the kernel also carries the USB DAC feedback patch: before the next step, apply it to `/build/src` (`patch -d /build/src -p1 < patches/compas-usb-uac-feedback-rate.patch`), rebuild `vmlinux` in the container with the same `make` and the build metadata recorded in `tempotec_v1.json`, then continue.
+
 Generate the uncompressed kernel bytes using the SDK toolchain's `objcopy` (same flags as `arch/mips/boot/zcompressed/Makefile`):
 
 ```bash
@@ -138,6 +140,6 @@ A clean rebuild of this documented recipe has not been independently replayed. T
 
 ## Verified output
 
-For the pinned inputs above, the final xImage is SHA-256 `bbad813b20f0c802b54bf2c9824e64539147a2311cde02a751a030f9a02b7384` (3,604,544 bytes; stock 3,731,520). The Zopfli stream decompresses to SHA-256 `8b3e179f8ebbb0fd345713e5d013b4b30372be6df8026fd53c3ecd43613afa0d`; the full `.config`, `System.map`, `vmlinux`, and DTB hashes are in `firmware/kernel/tempotec_v1.json`. All 433 required V1 module imports are exported. The kernel release is `4.4.94+`; zram is built in with LZ4.
+Without the feedback patch, the final xImage is SHA-256 `bbad813b20f0c802b54bf2c9824e64539147a2311cde02a751a030f9a02b7384` (3,604,544 bytes; stock 3,731,520), reproduced on 2026-11-27 (same `.config`, `System.map` and `vmlinux`). With it (v1.6.4), it is `e348a659e177a9ca46a2551e34081c4c7730a9b4011ee3be40b2feff748e6071` (3,604,544 bytes), and the Zopfli stream decompresses to SHA-256 `197d5126e96bd370398862d6adcf9a0fe43ad8af685db40ec899268b50f903ae`; the full `.config`, `System.map`, `vmlinux`, and DTB hashes are in `firmware/kernel/tempotec_v1.json`. All 433 required V1 module imports are exported. The kernel release is `4.4.94+`; zram is built in with LZ4.
 
 The binary review also confirms the V1 DTB and ALSA rate table are byte-identical, all 201 power-supply property names remain in stock order, and five module-sensitive power-supply accessors have identical machine code. This is static validation only; no physical V1 was available for runtime testing.

@@ -1,0 +1,90 @@
+--- a/drivers/usb/gadget/function/f_uac_sa.c
++++ b/drivers/usb/gadget/function/f_uac_sa.c
+@@ -24,7 +24,12 @@
+  *     ioctl 1  struct { int format; int rate; int bits; }: format 2 for
+  *              native DSD, 1 for PCM; bits always 32
+  *   /sys/class/uac_sa/uac_sa/{dynamic_feedback,dsd_native_enable,
+- *                             string_assoc}
++ *                             string_assoc,feedback_ppm}
++ *
++ * feedback_ppm (Compás): with dynamic_feedback off, the rate the host is
++ * asked for, in parts per million from nominal (-1000 to 1000). User space
++ * sets it from its own buffer, so this driver's buffer can stay nearly
++ * empty and latency low.
+  *
+  * Built on f_uac2.c:
+  * Copyright (C) 2011
+@@ -38,6 +43,7 @@
+  */
+ 
+ #include <linux/cdev.h>
++#include <linux/math64.h>
+ #include <linux/device.h>
+ #include <linux/fs.h>
+ #include <linux/module.h>
+@@ -90,6 +96,7 @@
+ };
+ 
+ static int dynamic_feedback = 1;
++static int feedback_ppm;
+ static int dsd_native_enable = 1;
+ static char string_assoc[16] = "usb dac";
+ 
+@@ -520,12 +527,17 @@
+ static u32 calc_feed_back(const struct uac_ring *r, unsigned int rate)
+ {
+ 	int idx = FEEDBACK_STEPS / 2;
++	int ppm = READ_ONCE(feedback_ppm);
+ 
+ 	if (dynamic_feedback && r->size >= 32) {
+ 		int free = r->size - 1 - ring_fill(r);
+ 
+ 		idx += (free - (int)r->size / 2) / ((int)r->size / 32);
+ 		idx = clamp(idx, 0, FEEDBACK_STEPS - 1);
++	} else if (ppm) {
++		s64 nominal = fb_val[rate_index(rate)][idx];
++
++		return (u32)div_s64(nominal * (1000000 + ppm), 1000000) << 1;
+ 	}
+ 
+ 	return fb_val[rate_index(rate)][idx] << 1;
+@@ -881,6 +893,25 @@
+ 	return count;
+ }
+ 
++static ssize_t feedback_ppm_show(struct device *dev,
++				 struct device_attribute *attr, char *buf)
++{
++	return sprintf(buf, "%d\n", READ_ONCE(feedback_ppm));
++}
++
++static ssize_t feedback_ppm_store(struct device *dev,
++				  struct device_attribute *attr,
++				  const char *buf, size_t count)
++{
++	int val;
++	int ret = kstrtoint(buf, 10, &val);
++
++	if (ret)
++		return ret;
++	WRITE_ONCE(feedback_ppm, clamp(val, -1000, 1000));
++	return count;
++}
++
+ /* Read when the function binds: the native format is offered or not then. */
+ static ssize_t dsd_native_enable_show(struct device *dev,
+ 				      struct device_attribute *attr, char *buf)
+@@ -916,11 +947,13 @@
+ static DEVICE_ATTR_RW(dynamic_feedback);
+ static DEVICE_ATTR_RW(dsd_native_enable);
+ static DEVICE_ATTR_RW(string_assoc);
++static DEVICE_ATTR_RW(feedback_ppm);
+ 
+ static struct attribute *uac_sa_attrs[] = {
+ 	&dev_attr_dynamic_feedback.attr,
+ 	&dev_attr_dsd_native_enable.attr,
+ 	&dev_attr_string_assoc.attr,
++	&dev_attr_feedback_ppm.attr,
+ 	NULL,
+ };
+ ATTRIBUTE_GROUPS(uac_sa);

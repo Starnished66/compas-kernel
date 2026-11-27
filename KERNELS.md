@@ -27,10 +27,10 @@ attached to this repository's [`sdk-x1600-v6.0-20240606`](https://github.com/Sta
 
 | Board | xImage SHA-256 | Origin | Config / patches here | Notes |
 | --- | --- | --- | --- | --- |
-| r1 | `2105616e27468bb869f7cb5da6e615204c1a2cf83a586f07dd036b5f88394efd` (3,149,888 bytes) | Compás build of the pinned kernel source plus `diagnostic-patches/compas-oops-code-alias.patch`, shipped in `staging-image-base`; the driver payload is HiBy R1 2.0 plus the 23 Compás module rebuilds (`firmware/r1_base_v2.json`) | `r1-parity.config`, `r1-optimized.config`, `compas-r1-brcmfmac.config` (experimental Wi-Fi only), `patches/`, `diagnostic-patches/`, `display-experimental/` | Build record below. |
-| r3proii | `ea31d8b49ecdb9667b0983ffa710de31edafbcd34d9c7c448d240de99590aafc` | Compás build of the pinned source | `configs/r3proii/*`, `patches/compas-dma-signed-gaps.patch`, `patches/compas-usb-dac-safety.patch`, `open-modules/r3proii.json` (config hash `9bb45e73...`, System.map hash) | Pinned in `open-modules/r3proii.json`. |
-| r3ii_2025 | `9a05ad42b134c4cb26a573e18d8b1ca09844e3d6454a817f767496e41e0c2ddb` | Compás build of the pinned source | `configs/r3ii_2025/*`, `patches/` | Compiled config hash `0fab5106...` and System.map `b54c61f2...` were recorded at v1.1 for this kernel size class; the link to this exact binary is **unverified**. |
-| tempotec_v1 | `bbad813b20f0c802b54bf2c9824e64539147a2311cde02a751a030f9a02b7384` (3,604,544 bytes) | Compás build of kernel kit `4c7d47ede0bfa4b63528574817becc79d327bf9d` and the pinned Ingenic SDK | `configs/tempotec_v1/`, `tempotec_v1.json`; upstream compatibility patches, Zopfli compression | v1.4 beta refresh: 24 MiB LZ4 zram; statically reviewed, hardware validation pending beta testers. |
+| r1 | `d2e256cbe624eaca36e4b837534dbb7b6eb545d4ff9844f45e532f89703cc3f4` (3,149,888 bytes) | Compás build of the pinned kernel source plus `diagnostic-patches/compas-oops-code-alias.patch` and `patches/compas-usb-uac-feedback-rate.patch`, shipped in `staging-image-base`; the driver payload is HiBy R1 2.0 plus the 23 Compás module rebuilds (`firmware/r1_base_v2.json`) | `r1-parity.config`, `r1-optimized.config`, `compas-r1-brcmfmac.config` (experimental Wi-Fi only), `patches/`, `diagnostic-patches/`, `display-experimental/` | Build record below. |
+| r3proii | `28f0494a0f6fffb938553eefa1cc08289ea1aca928d1e7f6ea072e8b477a34ab` (3,514,432 bytes) | Compás build of the pinned source | `configs/r3proii/*`, `patches/compas-dma-signed-gaps.patch`, `patches/compas-usb-dac-safety.patch`, `patches/compas-usb-uac-feedback-rate.patch`, `open-modules/r3proii.json` (config hash `9bb45e73...`) | Build record below. |
+| r3ii_2025 | `fd77291ed961738bfeddbd1158a643e09bf6b46ba6b458bb1ea7da8bb7133065` (3,477,568 bytes) | Compás build of the pinned source | `configs/r3ii_2025/*`, `patches/` | Build record below. |
+| tempotec_v1 | `e348a659e177a9ca46a2551e34081c4c7730a9b4011ee3be40b2feff748e6071` (3,604,544 bytes) | Compás build of kernel kit `4c7d47ede0bfa4b63528574817becc79d327bf9d` and the pinned Ingenic SDK | `configs/tempotec_v1/`, `tempotec_v1.json`; upstream compatibility patches, Zopfli compression | v1.4 beta refresh: 24 MiB LZ4 zram; statically reviewed, hardware validation pending beta testers. |
 
 Kernel modules: `module-patches/` (radio lifecycle/input safety, reconstructed-driver safety, HiBy 2.0 fixes for cw2015, soc_aic and lcd_lg35583),
 `open-modules/` (the open `gt9xx_touch.ko` for the R3 Pro II, source pin in its json), and the
@@ -40,10 +40,11 @@ vendor `.ko` files carried in each base image.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `xImage` (uImage, Linux 4.4.94+) | `2105616e27468bb869f7cb5da6e615204c1a2cf83a586f07dd036b5f88394efd` |
+| `xImage` (uImage, Linux 4.4.94+) | `d2e256cbe624eaca36e4b837534dbb7b6eb545d4ff9844f45e532f89703cc3f4` |
 | compiled `.config` | `02f4645490ba261c903ea19057507eef36389a9b17e644825ba5f5122642c572` |
-| `System.map` | `3975b9395fdc5555bb70ce077eb60dd5a3b3dd8cf89fcf1b30c43922d78465ea` |
-| `vmlinux` | `9204d9f16f0265c7e83fbe7e6e81eb7502ee544f991f92397ee1ec81fa5cfed1` |
+| `System.map` | `e244c1e2309383a727dcda7438aa1f16e5087edb62de0c5e8c42e1ad65e784dd` |
+| `vmlinux` | `e30b59aef9e3e4025909ed0f5ba32330ab63b20ab80334467ff77fc34571d719` |
+| `patches/compas-usb-uac-feedback-rate.patch` | `29773bdd33708f4db8dad22a6017df5215353979ef7d46005b2229f0d6551639` |
 | embedded DTB (byte-identical to HiBy 1.8.b2 and 2.0) | `8e99b1a2a0b18c18ba4bfd7240689c570a629e665147249ac2d2095974b33751` |
 | `diagnostic-patches/compas-oops-code-alias.patch` | `4da01000452a329502c782c64dc163dbec4c0d752347752eba8b635d8c3ecd21` |
 
@@ -55,13 +56,35 @@ earlier shipped R1 kernel, unchanged. HiBy R1 1.8.b2 and 2.0 modules resolve aga
 (same vermagic, no modversions), which is what lets the HiBy 2.0 vendor modules run on it.
 The exact upstream git commit used for this particular binary was not written down at build time.
 
+### USB DAC feedback rebuild (v1.6.4)
+
+All four kernels carry `patches/compas-usb-uac-feedback-rate.patch` (#244): the USB DAC reports
+its real playback rate to the host. Each kernel was first rebuilt without the patch and checked
+against the one it replaces (same `.config` and `System.map`; V1 also the same `vmlinux`), then
+rebuilt with it. The patch only adds `feedback_ppm` and `rate_index` symbols: every export, the
+`.config` and the embedded DTB are unchanged, so the vendor modules and the open
+`gt9xx_touch.ko` still match. Build stamp: `root@compas`, `#1 PREEMPT Fri Nov 27 12:00:00 UTC 2026`,
+`SOURCE_DATE_EPOCH=1795780800`. R3 kernels built in the kit container (`kit/docker/Dockerfile`).
+
+| Board | xImage | `.config` | `System.map` | DTB |
+| --- | --- | --- | --- | --- |
+| r3proii | `28f0494a0f6fffb938553eefa1cc08289ea1aca928d1e7f6ea072e8b477a34ab` | `9bb45e736c084d1629649217b2980aa9e7449d8cea3bcb9082453a9dc090edfe` | `b9be7d6f6f66298deebbee9b480bde02ac0db98c3803b39f230aa9624568e608` | `6a7f3b2b...` (stock) |
+| r3ii_2025 | `fd77291ed961738bfeddbd1158a643e09bf6b46ba6b458bb1ea7da8bb7133065` | `0fab5106065d4b1e14a80c6d1c4d1f537136468d5f09f08e6bd8469660b9f64b` | `aaaf8abd9b1e3c41481fcb33d568274d81261be0ced3fdc3b69bd1ada10568f6` | `8e99b1a2...` (stock) |
+| tempotec_v1 | see `tempotec_v1.json` | | | |
+
+r3proii: kit `build.sh --model r3proii --patch compas-dma-signed-gaps.patch --patch compas-usb-dac-safety.patch
+--patch compas-usb-uac-feedback-rate.patch --fragment r3proii-parity.config --fragment compas-r3proii.config`.
+r3ii_2025: the SDK tree whose unpatched build reproduced `System.map` `b54c61f2...` and `.config` `0fab5106...`,
+with the patch applied and `make xImage`. tempotec_v1: `tempotec_v1-build.md` with the patch applied to
+`/build/src` before building `vmlinux`.
+
 Items marked "not recorded" or "unverified" are unknown to this repository today; they should be filled in
 from the original build logs when found, or the kernels rebuilt and the hashes updated.
 
 ## Source requests
 
-The exact upstream commit of the **r1** kernel build (its compiled `.config` is recorded above) and the config of
-the r3ii_2025 kernel are **unknown** in this repository. For source or build details of any shipped kernel, open an issue on this repository
+The exact upstream commit of the **r1** kernel build (its compiled `.config` is recorded above) is
+**unknown** in this repository. For source or build details of any shipped kernel, open an issue on this repository
 and the corresponding source will be provided; the pinned upstream is listed above.
 
 ### TempoTec V1 zram build

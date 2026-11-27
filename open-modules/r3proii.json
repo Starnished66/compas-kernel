@@ -31,7 +31,7 @@
   "built_against": {
     "kernel_source_pin": "e1c5915290197ba01297e3f7c53f37197e0b1f9c (firmware/kernel/upstream.json)",
     "kernel_release": "4.4.94+",
-    "kernel_xImage_sha256_allowed": ["ea31d8b49ecdb9667b0983ffa710de31edafbcd34d9c7c448d240de99590aafc"],
+    "kernel_xImage_sha256_allowed": ["ea31d8b49ecdb9667b0983ffa710de31edafbcd34d9c7c448d240de99590aafc", "28f0494a0f6fffb938553eefa1cc08289ea1aca928d1e7f6ea072e8b477a34ab"],
     "kernel_system_map_sha256": "108a0007693c61e490e37ee316da16b9a23769e9088dd93f2e777ba8b0a8f70f",
     "kernel_config_sha256": "9bb45e736c084d1629649217b2980aa9e7449d8cea3bcb9082453a9dc090edfe",
     "kernel_fragments": {
