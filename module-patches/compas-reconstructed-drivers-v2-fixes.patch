@@ -1,17 +1,18 @@
 --- a/boards/r1/modules/lcd_lg35583/lcd_lg35583.c
 +++ b/boards/r1/modules/lcd_lg35583/lcd_lg35583.c
-@@ -20,6 +20,10 @@
+@@ -20,6 +20,11 @@
  // sets the value the LG35583's register C700 gets at the next power_on;
  // reading prints the register and its value to the kernel log.
  //
 +// A halt or power-off switches the panel off before the supplies are cut
 +// (a reboot notifier). A panel that was just switched off is given 300 ms
 +// before it is switched on again.
++// The panel's I/O supply gets 50 ms to settle before the panel supply is enabled.
 +//
  // The panel remains registered with soc_fb, which has no unregister API.
  // This module intentionally has no module_exit handler and must stay loaded.
  //
-@@ -28,11 +32,13 @@
+@@ -28,11 +33,13 @@
  #include <linux/delay.h>
  #include <linux/fs.h>
  #include <linux/gpio.h>
@@ -25,7 +26,7 @@
  #include <linux/regulator/consumer.h>
  #include <linux/string.h>
  #include <linux/uaccess.h>
-@@ -81,6 +87,7 @@
+@@ -81,6 +88,7 @@
  
  #define LCD_ID_CHANNEL		3
  #define LCD_ID_ST7701S_MV	1000	// at or above: the ST7701S
@@ -33,7 +34,7 @@
  
  static int spi_bus_num = -1;
  static int gpio_spi_mosi = -1;
-@@ -106,6 +113,8 @@
+@@ -106,6 +114,8 @@
  static int lcd_id;		// 0: LG35583, 1: ST7701S
  static struct proc_dir_entry *lcd_reg_entry;
  static bool lcd_reg_done;	// creation tried
@@ -42,7 +43,7 @@
  
  // The LG35583 register /proc/lcd_reg sets, and its value.
  static struct {
-@@ -474,14 +483,22 @@
+@@ -474,14 +484,22 @@
  
  static int lg35583_power_on(void *unused)
  {
@@ -60,13 +61,14 @@
  
  	if (vccio_regulator) {
  		regulator_enable(vccio_regulator);
- 		usleep_range(5000, 5000);
+-		usleep_range(5000, 5000);
++		usleep_range(50000, 50000);	// 50 ms for the panel's I/O supply to settle, as HiBy 2.0 does
  	}
 +	gpio_set_value(gpio_spi_cs, 1);
  	if (vcc_regulator) {
  		regulator_enable(vcc_regulator);
  		usleep_range(5000, 5000);
-@@ -513,12 +530,18 @@
+@@ -513,12 +531,18 @@
  			printk("create_proc_entry %s failed\n", "lcd_reg");
  		lcd_reg_done = true;
  	}
@@ -86,7 +88,7 @@
  		spi_writecomm(0x2800);		// Display Off
  		usleep_range(5000, 5000);
  		spi_writecomm(0x1000);		// Sleep In
-@@ -527,10 +550,12 @@
+@@ -527,10 +551,12 @@
  
  	if (gpio_lcd_rst >= 0)
  		gpio_set_value(gpio_lcd_rst, 0);
@@ -101,7 +103,7 @@
  	if (gpio_lcd_power_en >= 0)
  		gpio_set_value(gpio_lcd_power_en, 0);
  
-@@ -538,9 +563,23 @@
+@@ -538,9 +564,23 @@
  	gpio_set_value(gpio_spi_sck, 0);
  	gpio_set_value(gpio_spi_cs, 0);
  
@@ -125,7 +127,7 @@
  struct lcdc_data lcdc_data = {
  	.name = "lg35583",
  	.refresh = 62,
-@@ -652,9 +691,15 @@
+@@ -652,9 +692,15 @@
  	gpio_direction_output(gpio_spi_sck, 0);
  	gpio_direction_output(gpio_spi_mosi, 0);
  
